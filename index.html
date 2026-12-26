@@ -49,21 +49,66 @@ input { width: 100%; padding: 9px 10px; border: 1px solid #c9d6c9; border-radius
   .card, .sumbox { border: 1px solid #ccc; }
 }
     .receipt { display: none; }
+@page { size: A4 portrait; margin: 12mm; }
 @media print {
-  body { background: #fff; padding: 0; }
+  body { background: #fff; padding: 0; margin: 0; }
   .hdr, .wrap, #lockScreen { display: none !important; }
-  .receipt { display: block !important; max-width: 380px; margin: 0 auto; padding: 12px; color: #000; font-size: 13px; border: 1.5px solid #000; }
-  .r-hdr { text-align: center; border-bottom: 1.5px dashed #000; padding-bottom: 6px; margin-bottom: 8px; }
-  .r-hdr h2 { margin: 0; font-size: 17px; }
-  .r-meta { display: flex; justify-content: space-between; margin: 3px 0; font-size: 12.5px; }
-  .r-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; }
-  .r-tbl th, .r-tbl td { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 4px; font-size: 12.5px; }
-  .r-tbl th { text-align: left; }
-  .r-tbl td:last-child, .r-tbl th:last-child { text-align: right; }
-  .r-tot { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13.5px; }
-  .r-big { font-weight: 800; font-size: 15px; border-top: 1.5px dashed #000; padding-top: 5px; margin-top: 5px; }
-  .r-ftr { display: flex; justify-content: space-between; margin-top: 22px; font-size: 12px; }
+  .receipt {
+    display: block !important;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 28px;
+    color: #000;
+    font-size: 16px;
+    line-height: 1.5;
+    border: 2px solid #000;
+    border-radius: 6px;
+  }
+  .r-hdr {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .r-hdr h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: 0.3px; }
+  .r-hdr div { font-size: 16px; font-weight: 600; }
+  .r-meta {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    font-size: 15.5px;
+  }
+  .r-tbl { width: 100%; border-collapse: collapse; margin: 18px 0; }
+  .r-tbl th, .r-tbl td {
+    border: 1.5px solid #000;
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+  .r-tbl th { background: #efefef; text-align: left; font-size: 16px; }
+  .r-tbl td:last-child, .r-tbl th:last-child { text-align: right; width: 32%; }
+  .r-tot {
+    display: flex;
+    justify-content: space-between;
+    margin: 7px 0;
+    font-size: 17px;
+  }
+  .r-big {
+    font-weight: 800;
+    font-size: 20px;
+    border-top: 2px dashed #000;
+    padding-top: 9px;
+    margin-top: 9px;
+  }
+  .r-ftr {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    font-size: 15px;
+    font-weight: 600;
+  }
 }
+
 </style>
 </head>
 <body>
