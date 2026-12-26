@@ -4,7 +4,25 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dhan Katayi Hisab &amp; Print Bill</title>
+  .receipt { display: none; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .hdr, .wrap, #lockScreen { display: none !important; }
+  .receipt { display: block !important; max-width: 380px; margin: 0 auto; padding: 12px; color: #000; font-size: 13px; border: 1.5px solid #000; }
+  .r-hdr { text-align: center; border-bottom: 1.5px dashed #000; padding-bottom: 6px; margin-bottom: 8px; }
+  .r-hdr h2 { margin: 0; font-size: 17px; }
+  .r-meta { display: flex; justify-content: space-between; margin: 3px 0; font-size: 12.5px; }
+  .r-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .r-tbl th, .r-tbl td { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 4px; font-size: 12.5px; }
+  .r-tbl th { text-align: left; }
+  .r-tbl td:last-child, .r-tbl th:last-child { text-align: right; }
+  .r-tot { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13.5px; }
+  .r-big { font-weight: 800; font-size: 15px; border-top: 1.5px dashed #000; padding-top: 5px; margin-top: 5px; }
+  .r-ftr { display: flex; justify-content: space-between; margin-top: 22px; font-size: 12px; }
+}
+
 <style>
+
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 body { margin: 0; background: #eef3ee; color: #1a241a; padding-bottom: 24px; }
 .hdr { background: #146c2e; color: #fff; padding: 14px 16px; }
@@ -171,9 +189,11 @@ input { width: 100%; padding: 9px 10px; border: 1px solid #c9d6c9; border-radius
     </div>
   </div>
 </div>
+<div id="receipt" class="receipt"></div>
 
+  
 <script>
-const API_URL = "https://google.com";
+const API_URL = "https://script.google.com/macros/s/AKfycbwq7AurBLUHyFrD6jNhrtyGsJkn7hfFHwjjOS0eOk9MZKhE8eVCBq9TUkf8OKn1CKuxqg/exec";
 const APP_PIN = "1234";
 let activePin = "";
 const $ = id => document.getElementById(id);
@@ -314,7 +334,64 @@ document.querySelectorAll("[data-acre]").forEach(btn => { btn.onclick = () => { 
 document.querySelectorAll("[data-trip]").forEach(btn => { btn.onclick = () => { $("tripRate").value = btn.dataset.trip; calc(); }; });
 $("saveBtn").onclick = () => postSheet({ action: "add", pin: activePin, bill: getBill() }, "Bill sabhi mobiles ke liye save ho gaya.");
 $("waBtn").onclick = () => shareWA(getBill());
-$("printBtn").onclick = () => window.print();
+function fillReceipt(b) {
+  const box = $("receipt");
+  box.textContent = "";
+
+  const hdr = el("div", "r-hdr");
+  hdr.append(
+    el("h2", "", b.firm || $("firm").value.trim() || "Dhan Katayi Harvester Service"),
+    el("div", "", "Dhan Katayi Billing Raseed")
+  );
+  box.appendChild(hdr);
+
+  const meta = [
+    ["Bill No: " + (b.billId || "-"), "Tareekh: " + (b.date || "-")],
+    ["Kisan: " + (b.farmer || "Kisan"), "Mob: " + (b.phone || "-")],
+    ["Gaon: " + (b.village || "-"), "Operator: " + (b.operator || "-")]
+  ];
+  meta.forEach(pair => {
+    const m = el("div", "r-meta");
+    m.append(el("span", "", pair[0]), el("span", "", pair[1]));
+    box.appendChild(m);
+  });
+
+  const tbl = el("table", "r-tbl");
+  const hr = el("tr");
+  hr.append(el("th", "", "Kaam / Vivaran"), el("th", "", "Rakam"));
+  tbl.appendChild(hr);
+
+  const items = [];
+  if (Number(b.chainAmt) > 0) items.push(["Chain Harvester (" + (b.totalMin || 0) + " min)", rs(b.chainAmt)]);
+  if (Number(b.combineAmt) > 0) items.push(["Combine (" + num("acre") + " Ekadh, " + num("katha") + " Katha)", rs(b.combineAmt)]);
+  if (Number(b.trolleyAmt) > 0) items.push(["Trolley Trip (" + num("trips") + " trip)", rs(b.trolleyAmt)]);
+  if (!items.length) items.push(["Koi kaam nahi bhara", "₹0"]);
+
+  items.forEach(it => {
+    const tr = el("tr");
+    tr.append(el("td", "", it[0]), el("td", "", it[1]));
+    tbl.appendChild(tr);
+  });
+  box.appendChild(tbl);
+
+  const t1 = el("div", "r-tot r-big");
+  t1.append(el("span", "", "Kul Bill:"), el("span", "", rs(b.total)));
+  const t2 = el("div", "r-tot");
+  t2.append(el("span", "", "Jama Rakam:"), el("span", "", rs(b.paid)));
+  const t3 = el("div", "r-tot r-big");
+  t3.append(el("span", "", "Baki (Pending):"), el("span", "", rs(b.balance)));
+  box.append(t1, t2, t3);
+
+  const ftr = el("div", "r-ftr");
+  ftr.append(el("span", "", "Kisan ke Hastakshar"), el("span", "", "Operator ke Hastakshar"));
+  box.appendChild(ftr);
+}
+
+$("printBtn").onclick = () => {
+  fillReceipt(getBill());
+  window.print();
+};
+
 $("resetBtn").onclick = () => { ["farmer", "phone", "village"].forEach(i => $(i).value = ""); ["hrs", "mins", "acre", "katha", "trips", "paid"].forEach(i => $(i).value = "0"); $("status").textContent = ""; calc(); };
 $("refreshBtn").onclick = loadBills;
 ["firm", "hrRate", "hrs", "mins", "acreRate", "kathaPerAcre", "acre", "katha", "tripRate", "trips", "paid"].forEach(i => $(i).addEventListener("input", calc));
