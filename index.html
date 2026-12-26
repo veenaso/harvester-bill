@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhan Katai Billing App</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f3f6f2; color: #1b2419; }
+    .container { max-width: 580px; margin: 0 auto; background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin: 0 0 12px; color: #1f5c2e; text-align: center; }
+    h2 { font-size: 16px; margin: 0; color: #1f5c2e; }
+    label { display: block; font-size: 13px; margin: 8px 0 4px; font-weight: 600; }
+    input { width: 100%; padding: 9px 10px; border: 1px solid #c5d1c2; border-radius: 8px; font-size: 15px; background: #fff; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .section { background: #f8fbf7; border: 1px solid #e1ebe0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #1f5c2e; }
+    .check input { width: 18px; height: 18px; margin: 0; }
+    .hidden { display: none !important; }
+    .summary { margin-top: 16px; background: #eef6ed; border: 1px solid #b9d6b6; border-radius: 10px; padding: 12px; }
+    .line { display: flex; justify-content: space-between; font-size: 14px; margin: 5px 0; }
+    .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #154a22; border-top: 2px dashed #8cb587; padding-top: 8px; margin-top: 8px; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button { padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-save { background: #1565c0; color: #fff; }
+    .btn-print { background: #1f5c2e; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-reset { background: #e3e8e2; color: #222; }
+    .btn-sync { background: #edf2ed; color: #1f5c2e; border: 1px solid #b9d6b6; padding: 7px 12px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 6px; margin-right: 6px; }
+    .btn-pay { background: #d97706; color: #fff; }
+    .status { margin-top: 8px; font-size: 13px; font-weight: 600; color: #154a22; text-align: center; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+    .bill-card { border: 1px solid #dce5da; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; background: #fafcfa; }
+    .bill-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .lock-box { max-width: 360px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; max-width: 100%; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-box">
+    <h1>Team PIN Lock</h1>
+    <label>Apna Naam (Operator / Driver)</label>
+    <input id="loginOperator" type="text" placeholder="Jaise: Ramesh" />
+    <label>Team PIN</label>
+    <input id="loginPin" type="password" inputmode="numeric" placeholder="4 digit PIN" />
+    <div style="margin-top:12px;">
+      <button class="btn-print" style="width:100%;" type="button" onclick="unlockApp()">App Kholein</button>
+    </div>
+    <div id="lockError" class="status" style="color:#b00;"></div>
+  </div>
+
+  <div id="appBox" class="container hidden">
+    <h1>Dhan Katai Billing Slip</h1>
+
+    <div class="row">
+      <div>
+        <label>Operator / Driver</label>
+        <input id="operator" type="text" placeholder="Operator ka naam" />
+      </div>
+      <div>
+        <label>Tareekh</label>
+        <input id="billDate" type="date" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Kisan ka Naam</label>
+        <input id="farmer" type="text" placeholder="Naam likhein" />
+      </div>
+      <div>
+        <label>Mobile No. (WhatsApp)</label>
+        <input id="phone" type="tel" placeholder="10 digit number" />
+      </div>
+    </div>
+
+    <label>Gaon / Location</label>
+    <input id="village" type="text" placeholder="Gaon ka naam" />
+
+    <div class="section">
+      <label class="check"><input id="useChain" type="checkbox" checked /> Chain Harvester (Minute hisab)</label>
+      <div id="chainBox" class="row">
+        <div>
+          <label>Kul Minute</label>
+          <input id="chainMin" type="number" min="0" value="0" />
+        </div>
+        <div>
+          <label>Rate (Rs / Minute)</label>
+          <input id="chainRate" type="number" min="0" value="30" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="check"><input id="useCombine" type="checkbox" checked /> Combine Harvester (Ekadh / Katha)</label>
+      <div id="combineBox">
+        <div class="row">
+          <div>
+            <label>Ekadh (Acre)</label>
+            <input id="acre" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label>Katha (1 Ekadh = 20 Katha)</label>
+            <input id="katha" type="number" min="0" step="0.5" value="0" />
+          </div>
+        </div>
+        <label>Ekadh Rate (Rs 2500 - 3000 ya custom)</label>
+        <input id="acreRate" type="number" min="0" value="2800" />
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="check"><input id="useTrolley" type="checkbox" checked /> Trolley Trip</label>
+      <div id="trolleyBox" class="row">
+        <div>
+          <label>Trip ki Sankhya</label>
+          <input id="trips" type="number" min="0" value="0" />
+        </div>
+        <div>
+          <label>Rate / Trip (Rs 500 - 800 ya custom)</label>
+          <input id="tripRate" type="number" min="0" value="600" />
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Jama / Advance (Rs)</label>
+        <input id="paid" type="number" min="0" value="0" />
+      </div>
+      <div>
+        <label>Chhoot / Discount (Rs)</label>
+        <input id="discount" type="number" min="0" value="0" />
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="line"><span>Chain Harvester:</span><strong id="outChain">Rs 0</strong></div>
+      <div class="line"><span>Combine Harvester:</span><strong id="outCombine">Rs 0</strong></div>
+      <div class="line"><span>Trolley Trip:</span><strong id="outTrolley">Rs 0</strong></div>
+      <div class="line"><span>Discount:</span><strong id="outDiscount">- Rs 0</strong></div>
+      <div class="total"><span>Kul Bill:</span><span id="outTotal">Rs 0</span></div>
+      <div class="line"><span>Jama (Advance):</span><strong id="outPaid">Rs 0</strong></div>
+      <div class="total"><span>Baki Rakam:</span><span id="outBalance">Rs 0</span></div>
+    </div>
+
+    <div class="btns no-print">
+      <button class="btn-save" type="button" onclick="saveBill()">Save (Sab Mobiles)</button>
+      <button class="btn-wa" type="button" onclick="shareWhatsApp(getBillData())">WhatsApp Share</button>
+    </div>
+    <div class="btns no-print">
+      <button class="btn-print" type="button" onclick="window.print()">Print / PDF Bill</button>
+      <button class="btn-reset" type="button" onclick="resetForm()">Naya Bill</button>
+    </div>
+    <div class="btns no-print" style="grid-template-columns: 1fr;">
+      <button class="btn-reset" type="button" onclick="lockApp()">Lock Karein</button>
+    </div>
+    <div id="status" class="status no-print"></div>
+
+    <div class="no-print">
+      <div class="history-head">
+        <h2>Sabhi Mobiles ke Saved Bills</h2>
+        <button class="btn-sync" type="button" onclick="loadBills()">Refresh</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwq7AurBLUHyFrD6jNhrtyGsJkn7hfFHwjjOS0eOk9MZKhE8eVCBq9TUkf8OKn1CKuxqg/exec";
+    const APP_PIN = "1234";
+    let activePin = "";
+    let cachedBills = [];
+
+    const ids = [
+      "useChain", "chainMin", "chainRate",
+      "useCombine", "acre", "katha", "acreRate",
+      "useTrolley", "trips", "tripRate",
+      "paid", "discount"
+    ];
+
+    document.getElementById("billDate").valueAsDate = new Date();
+    document.getElementById("loginOperator").value = localStorage.getItem("hb_operator") || "";
+
+    function num(id) {
+      return Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+    }
+
+    function fmt(n) {
+      return "Rs " + Math.round(n).toLocaleString("en-IN");
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function cleanWaPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      if (digits.length === 12 && digits.startsWith("91")) return digits;
+      return "";
+    }
+
+    function shareWhatsApp(b) {
+      const lines = [
+        "*Dhan Katai Billing Slip*",
+        `Tareekh: ${b.date || "-"}`,
+        `Kisan: ${b.farmer || "Kisan"}`,
+        b.village ? `Gaon: ${b.village}` : "",
+        `Operator: ${b.operator || "-"}`,
+        "----------------------",
+        Number(b.chainAmt) > 0 ? `Chain Harvester: ${fmt(b.chainAmt)}` : "",
+        Number(b.combineAmt) > 0 ? `Combine Harvester: ${fmt(b.combineAmt)}` : "",
+        Number(b.trolleyAmt) > 0 ? `Trolley Trip: ${fmt(b.trolleyAmt)}` : "",
+        Number(b.discount) > 0 ? `Discount: - ${fmt(b.discount)}` : "",
+        `*Kul Bill: ${fmt(b.total)}*`,
+        `Jama: ${fmt(b.paid)}`,
+        `*Baki Rakam: ${fmt(b.balance)}*`,
+        "Dhanyawad!"
+      ].filter(Boolean);
+
+      const text = encodeURIComponent(lines.join("\n"));
+      const waPhone = cleanWaPhone(b.phone);
+      const url = waPhone
